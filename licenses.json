@@ -1,7 +1,12 @@
 {
  "v": 1,
- "updated": "",
- "keys": {},
+ "updated": "2026-12-06T16:39:59.311Z",
+ "keys": {
+  "d0c943": {
+   "on": true,
+   "exp": "2027-01-06"
+  }
+ },
  "plans": [
   {
    "id": "l1",
@@ -32,5 +37,9 @@
    "details": "Track members, plans and fee due dates\nWhatsApp fee reminders\nTime sessions and notes for each member\nAuto-backup to a folder you choose\nNo renewal needed"
   }
  ],
- "seller": ""
+ "seller": "9699146492",
+ "sb": {
+  "url": "https://tqosyhkweojblzqigxhs.supabase.co",
+  "key": "sb_publishable_jnUC23rgQC5xgL6NQwPKDQ__n8e6SRG"
+ }
 }
