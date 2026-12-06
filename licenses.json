@@ -1,10 +1,36 @@
 {
  "v": 1,
- "updated": "2026-12-06T14:03:39.090Z",
- "keys": {
-  "d0c943": {
-   "on": true,
-   "exp": "2027-01-06"
+ "updated": "",
+ "keys": {},
+ "plans": [
+  {
+   "id": "l1",
+   "name": "1 Month",
+   "price": 499,
+   "months": 1,
+   "details": "Track members, plans and fee due dates\nWhatsApp fee reminders\nTime sessions and notes for each member\nAuto-backup to a folder you choose"
+  },
+  {
+   "id": "l3",
+   "name": "3 Months",
+   "price": 1299,
+   "months": 3,
+   "details": "Track members, plans and fee due dates\nWhatsApp fee reminders\nTime sessions and notes for each member\nAuto-backup to a folder you choose"
+  },
+  {
+   "id": "l12",
+   "name": "1 Year",
+   "price": 4499,
+   "months": 12,
+   "details": "Track members, plans and fee due dates\nWhatsApp fee reminders\nTime sessions and notes for each member\nAuto-backup to a folder you choose"
+  },
+  {
+   "id": "life",
+   "name": "Lifetime",
+   "price": 9999,
+   "months": 0,
+   "details": "Track members, plans and fee due dates\nWhatsApp fee reminders\nTime sessions and notes for each member\nAuto-backup to a folder you choose\nNo renewal needed"
   }
- }
+ ],
+ "seller": ""
 }

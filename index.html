@@ -127,9 +127,16 @@ main section:not([hidden]){animation:rise .45s ease both}
 .sbox{margin-bottom:0;display:flex;flex-direction:column;gap:10px}.sbox h3{margin:0;color:var(--ink);font-size:17px}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:8px}.scount{font:800 28px Sora,Archivo,sans-serif}
 .sstats{display:flex;gap:6px;flex-wrap:wrap}.chip.cb{border:1px solid var(--bad);color:var(--bad)}.sbox .btn{align-self:flex-start;margin-top:auto}
-.prow{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}.phead{color:var(--muted);font-size:13px;margin-bottom:4px}
+.prow{display:grid;grid-template-columns:2fr .8fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}.phead{color:var(--muted);font-size:13px;margin-bottom:4px}
 @media(max-width:560px){.prow{grid-template-columns:1fr 1fr}.phead{display:none}}
 .noteinp{width:150px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.lps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}
+.lp{display:block;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:transform .15s ease,border-color .15s ease}
+.lp:hover{transform:translateY(-2px);border-color:var(--brand)}
+.lp .pr{font:800 22px Sora,Archivo,sans-serif;margin:2px 0}.lp .go{color:var(--brand);font-size:13px;font-weight:600;margin-top:4px}
+@media(prefers-reduced-motion:reduce){.lp{transition:none}.lp:hover{transform:none}}
+.lp b{display:block}button.lp{font:inherit;text-align:left;cursor:pointer;width:100%}
+.pp{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px}.pp .in{max-width:720px;margin:0 auto}
 </style>
 </head>
 <body>
@@ -198,7 +205,7 @@ main section:not([hidden]){animation:rise .45s ease both}
 </section>
 
 <section id="p-settings" hidden>
-  <div class="card" id="actCard"><h2>Activation</h2><p class="note" id="actSt"></p><div class="f2" style="margin-top:10px"><div><label for="akey">Activation key</label><input id="akey" placeholder="Paste your key here" autocomplete="off"></div><div><label for="aem">Your email (the one your key was issued to)</label><input id="aem" type="email" autocomplete="email" placeholder="owner@example.com"></div></div><div class="acts" style="margin-top:12px"><button class="btn pri" id="act" type="button">Activate</button></div></div>
+  <div class="card" id="actCard"><h2>Activation</h2><p class="note" id="actSt"></p><div class="f2" style="margin-top:10px"><div><label for="akey">Activation key</label><input id="akey" placeholder="Paste your key here" autocomplete="off"></div><div><label for="aem">Your email (the one your key was issued to)</label><input id="aem" type="email" autocomplete="email" placeholder="owner@example.com"></div></div><div class="acts" style="margin-top:12px"><button class="btn pri" id="act" type="button">Activate</button></div><h3>Plans and prices</h3><div class="lps" id="lps"></div><p class="note" id="lpn" style="margin-top:8px">Tap a plan to see what it includes and send a request. The seller will contact you to arrange payment.</p></div>
   <div class="card">
     <h2>Your gym</h2>
     <div class="f2">
@@ -210,7 +217,7 @@ main section:not([hidden]){animation:rise .45s ease both}
     <h3>Brand color</h3>
     <div class="sw" id="sw"></div>
   </div>
-  <div class="card"><h2>Membership plans and fees</h2><p class="note">Add any membership option, for example "Student 3 months" or "Couple annual". Set how many months it lasts and its fee in ₹.</p><div id="planList"></div><div class="acts"><button class="btn pri" id="addPlan" type="button">Add plan</button></div></div>
+  <div class="card"><h2>Membership plans and fees</h2><p class="note">Add any membership option, for example "Student 3 months" or "Couple annual". Choose Days or Months, set how long it lasts and its fee in ₹. Use a day plan for one-day visitors, for example a customer who rents a book or uses the gym for a day.</p><div id="planList"></div><div class="acts"><button class="btn pri" id="addPlan" type="button">Add plan</button></div></div>
   <div class="card"><h2>Auto-refresh</h2><p class="note">Keeps the dashboard up to date while the app stays open: member statuses change at midnight, the screen refreshes when you come back to the app, and changes made in another window appear here too.</p><div class="f2"><div><label for="rfs">Refresh every</label><select id="rfs"><option value="0">Off</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="300">5 minutes</option></select></div></div></div>
   <div class="card"><h2>Time sessions</h2><p class="note">Add as many batches as you need (up to 12), for example "Morning (6-9 AM)". You pick one for each member when you add them.</p><div id="sessList"></div><div class="acts"><button class="btn pri" id="addSess" type="button">Add session</button></div></div>
   <div class="card"><h2>Auto-backup to a folder</h2><p class="note" id="abSt"></p><div class="acts"><button class="btn pri" id="abPick" type="button">Choose backup file location</button><button class="btn" id="abRe" type="button" hidden>Reconnect</button><button class="btn" id="abOff" type="button" hidden>Turn off</button></div></div>
@@ -218,12 +225,13 @@ main section:not([hidden]){animation:rise .45s ease both}
 </section>
 </main>
 <div class="foot">Works on phone and desktop · Your data is saved on this device</div>
+<div class="pp" id="pp" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 const $=id=>document.getElementById(id);
-const PM={},PN={};
-const defPlans=()=>[{id:"monthly",name:"Monthly",months:1,fee:1000},{id:"quarterly",name:"Quarterly",months:3,fee:2700},{id:"annual",name:"Annual",months:12,fee:9000}];
+const PM={},PN={},PU={};
+const defPlans=()=>[{id:"monthly",name:"Monthly",months:1,unit:"m",fee:1000},{id:"quarterly",name:"Quarterly",months:3,unit:"m",fee:2700},{id:"annual",name:"Annual",months:12,unit:"m",fee:9000}];
 const SK=["s1","s2","s3"];
 const KEY="gymdesk-v2",COLORS=["#ff5a1f","#0fa58d","#2f6bff","#d81b72","#7c4dff","#e3a008"];
 const DEF_TPL="Hello {name}, this is a reminder from {gym}. Your {plan} membership fee of {amount} {when}. Please pay at {pay}. Thank you!";
@@ -242,12 +250,15 @@ function trash(l){const t=new Date().toISOString();removed=[...l.map(m=>Object.a
 const SKs=()=>Object.keys(cfg.sess||{});
 const mergeCfg=rc=>{const c=Object.assign(defCfg(),rc||{});if(rc&&!Array.isArray(rc.plans)&&rc.fees)c.plans=defPlans().map(p=>Object.assign(p,{fee:rc.fees[p.id]!=null?Number(rc.fees[p.id]):p.fee}));return c};
 function syncPlans(){if(!Array.isArray(cfg.plans)||!cfg.plans.length)cfg.plans=defPlans();
-  for(const k in PM)delete PM[k];for(const k in PN)delete PN[k];cfg.fees={};
-  cfg.plans.forEach(p=>{PM[p.id]=Math.max(1,parseInt(p.months)||1);PN[p.id]=p.name||p.id;cfg.fees[p.id]=Math.max(0,Number(p.fee)||0)});
-  [...members,...removed].forEach(m=>{if(m&&m.plan&&!(m.plan in PM)){PM[m.plan]=1;PN[m.plan]=m.plan;cfg.fees[m.plan]=0}})}
+  for(const k in PM)delete PM[k];for(const k in PN)delete PN[k];for(const k in PU)delete PU[k];cfg.fees={};
+  cfg.plans.forEach(p=>{PU[p.id]=p.unit==="d"?"d":"m";PM[p.id]=Math.max(1,parseInt(p.months)||1);PN[p.id]=p.name||p.id;cfg.fees[p.id]=Math.max(0,Number(p.fee)||0)});
+  [...members,...removed].forEach(m=>{if(m&&m.plan&&!(m.plan in PM)){PM[m.plan]=1;PU[m.plan]="m";PN[m.plan]=m.plan;cfg.fees[m.plan]=0}})}
+const addP=(s,id)=>PU[id]==="d"?addD(s,PM[id]):addM(s,PM[id]);
+const dur=id=>PM[id]+(PU[id]==="d"?" day":" month")+(PM[id]>1?"s":"");
+const pmo=id=>PU[id]==="d"?PM[id]/30:PM[id];
 let planSig="",rpArm=null,rpT;
-function fillPlans(){const sig=JSON.stringify(cfg.plans);if(sig===planSig)return;planSig=sig;const a=$("fl"),v=a.value;a.innerHTML=cfg.plans.map(p=>`<option value="${esc(p.id)}">${esc(PN[p.id])}</option>`).join("");if(v&&PM[v])a.value=v}
-function planList(){const dz=locked?" disabled":"";$("planList").innerHTML='<div class="prow phead"><span>Name</span><span>Months</span><span>Fee (₹)</span><span></span></div>'+cfg.plans.map(p=>`<div class="prow"><input id="pn-${p.id}" maxlength="30" value="${esc(p.name)}" aria-label="Plan name"${dz}><input id="pm-${p.id}" type="number" min="1" max="60" value="${esc(p.months)}" aria-label="Months"${dz}><input id="pf-${p.id}" type="number" min="0" value="${esc(p.fee)}" aria-label="Fee"${dz}><button class="btn sm danger${rpArm===p.id?" arm":""}" data-rp="${p.id}" type="button"${(cfg.plans.length<2||locked)?" disabled":""}>${rpArm===p.id?"Tap again":"Remove"}</button></div>`).join("")}
+function fillPlans(){const sig=JSON.stringify(cfg.plans);if(sig===planSig)return;planSig=sig;const a=$("fl"),v=a.value;a.innerHTML=cfg.plans.map(p=>`<option value="${esc(p.id)}">${esc(PN[p.id])} · ${dur(p.id)}</option>`).join("");if(v&&PM[v])a.value=v}
+function planList(){const dz=locked?" disabled":"";$("planList").innerHTML='<div class="prow phead"><span>Name</span><span>Length</span><span>Days / months</span><span>Fee (₹)</span><span></span></div>'+cfg.plans.map(p=>{const d=p.unit==="d";return `<div class="prow"><input id="pn-${p.id}" maxlength="30" value="${esc(p.name)}" aria-label="Plan name"${dz}><input id="pm-${p.id}" type="number" min="1" max="${d?365:60}" value="${esc(p.months)}" aria-label="Length"${dz}><select id="pu-${p.id}" aria-label="Days or months"${dz}><option value="m"${d?"":" selected"}>Months</option><option value="d"${d?" selected":""}>Days</option></select><input id="pf-${p.id}" type="number" min="0" value="${esc(p.fee)}" aria-label="Fee"${dz}><button class="btn sm danger${rpArm===p.id?" arm":""}" data-rp="${p.id}" type="button"${(cfg.plans.length<2||locked)?" disabled":""}>${rpArm===p.id?"Tap again":"Remove"}</button></div>`}).join("")}
 const sn=id=>id?(cfg.sess&&cfg.sess[id]?cfg.sess[id]:"Session "+id.slice(1)):"Not set";
 
 function seed(){
@@ -280,6 +291,47 @@ async function verifyKey(k,em){
 async function checkLic(){let k="",em="";try{k=localStorage.getItem("gymdesk-key")||"";em=localStorage.getItem("gymdesk-email")||""}catch(e){}
   if(!k)return{ok:false};const r=await verifyKey(k,em);return r.ok?Object.assign(r,{key:k}):{ok:false,why:r.why}}
 /*LIC-END*/
+const LP_DEF=[{id:"l1",name:"1 Month",price:499,months:1},{id:"l3",name:"3 Months",price:1299,months:3},{id:"l12",name:"1 Year",price:4499,months:12},{id:"life",name:"Lifetime",price:9999,months:0}];
+function lpGet(){try{const x=JSON.parse(localStorage.getItem("gymdesk-sync")||"{}");if(Array.isArray(x.plans)&&x.plans.length)return x.plans}catch(e){}return LP_DEF}
+const lpDur=n=>!n?"Lifetime":n%12===0?(n/12)+(n===12?" year":" years"):n+(n===1?" month":" months");
+function lpUI(){const L=lpGet();$("lps").innerHTML=L.map(p=>`<button class="lp" type="button" data-lp="${esc(p.id)}"><b>${esc(p.name)}</b><div class="pr">${rs(p.price)}</div><span class="note">${lpDur(+p.months)}</span><div class="go">View details</div></button>`).join("");$("lpn").hidden=!L.length}
+let ppCur=null;
+function lpSb(){try{const x=JSON.parse(localStorage.getItem("gymdesk-sync")||"{}");return x.sb&&x.sb.url&&x.sb.key?x.sb:null}catch(e){return null}}
+function ppOpen(id){const L=lpGet(),p=L.find(x=>String(x.id)===String(id))||L[0];if(!p)return;ppCur=p;
+  const pts=String(p.details||"").split("\n").map(x=>x.trim()).filter(Boolean);
+  $("pp").innerHTML=`<div class="in"><button class="btn" id="ppBack" type="button">Back to the app</button>
+  <div class="card" style="margin-top:12px"><h2 style="font-size:26px">${esc(p.name)}</h2><div style="font:800 38px Sora,Archivo,sans-serif;color:var(--brand)">${rs(p.price)}</div><p class="note">${lpDur(+p.months)}</p>${pts.length?`<ul style="list-style:none;padding:0;margin:0">${pts.map(x=>`<li style="padding:8px 0;border-top:1px solid var(--line)">${esc(x)}</li>`).join("")}</ul>`:""}</div>
+  <div class="card"><h2>Request this plan</h2><p class="note">There is no payment on this page. The seller will contact you to arrange it.</p>
+  <div class="f2" style="margin:12px 0"><div><label for="ppn">Your name or gym name</label><input id="ppn"></div><div><label for="ppm">Mobile number</label><input id="ppm" inputmode="numeric" maxlength="10" placeholder="10 digits"></div><div><label for="ppe">Email (optional)</label><input id="ppe" type="email" placeholder="owner@example.com"></div></div>
+  <div id="ppErr" style="color:var(--bad);font-size:14px;min-height:20px"></div><div class="acts"><button class="btn pri" id="ppSend" type="button">Request plan</button></div><p class="note" id="ppDone"></p><textarea id="ppPv" readonly hidden aria-label="Request message"></textarea></div></div>`;
+  try{if(cfg.gym&&cfg.gym!=="IronDesk Fitness")$("ppn").value=cfg.gym;$("ppe").value=localStorage.getItem("gymdesk-email")||""}catch(e){}
+  $("pp").hidden=false;$("pp").scrollTop=0;document.body.style.overflow="hidden"}
+function ppClose(){$("pp").hidden=true;document.body.style.overflow=""}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("pp").hidden)ppClose()});
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-lp]");if(b){ppOpen(b.dataset.lp);return}
+  if(e.target.id==="ppBack"){ppClose();return}
+  if(e.target.id==="ppSend"){
+    const n=$("ppn").value.trim(),m=$("ppm").value.replace(/\D/g,""),em=$("ppe").value.trim().toLowerCase(),er=$("ppErr");
+    if(!n){er.textContent="Enter your name or gym name.";return}
+    if(m.length!==10){er.textContent="Enter a 10-digit mobile number.";return}
+    if(em&&!/^\S+@\S+\.\S+$/.test(em)){er.textContent="Enter a valid email, or leave it empty.";return}
+    er.textContent="";const p=ppCur;
+    const code=btoa(unescape(encodeURIComponent(JSON.stringify({n,m,e:em,p:p.id,pn:p.name}))));
+    const t="Hello, I would like to request a plan.\nPlan: "+p.name+" ("+rs(p.price)+", "+lpDur(+p.months)+")\nName: "+n+"\nMobile: "+m+(em?"\nEmail: "+em:"")+"\n\nRequest code: "+code;
+    const sb=lpSb();
+    if(sb){const bt=$("ppSend");bt.disabled=true;$("ppDone").textContent="Sending your request…";
+      try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);
+        const r=await fetch(sb.url.replace(/\/+$/,"")+"/rest/v1/plan_requests",{method:"POST",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({name:n,mobile:m,email:em,plan_id:String(p.id),plan_name:p.name,price:Number(p.price)||0}),signal:c.signal});
+        clearTimeout(tm);
+        if(r.ok){$("ppDone").textContent="Your request was sent. The seller will contact you to arrange payment.";bt.disabled=false;return}
+      }catch(x){}
+      bt.disabled=false;$("ppDone").textContent="";}
+    let sl="";try{sl=String(JSON.parse(localStorage.getItem("gymdesk-sync")||"{}").seller||"").replace(/\D/g,"")}catch(x){}
+    if(sl.length===10)sl="91"+sl;
+    if(sl.length<10){$("ppPv").value=t;$("ppPv").hidden=false;$("ppDone").textContent="The seller's number is not set yet. Copy this message and send it to the seller."}
+    else{window.open("https://wa.me/"+sl+"?text="+encodeURIComponent(t),"_blank","noopener");$("ppDone").textContent="WhatsApp is open with your request. Press Send there so the seller receives it."}}
+});
 function licUI(){const st=$("actSt"),b=$("lic");try{if(!$("aem").value)$("aem").value=localStorage.getItem("gymdesk-email")||""}catch(e){}
   if(LIC.ok){st.textContent="Activated"+(LIC.name?" for "+LIC.name:"")+(LIC.email?" ("+LIC.email+")":"")+(LIC.exp?". Valid until "+fd(LIC.exp)+".":". Lifetime license.");b.hidden=true;$("akey").value=""}
   else{st.textContent="Demo mode: you can try everything, but nothing is saved. Enter your activation key and email to unlock saving."+(SELLER?" To get a key: "+SELLER+".":"")+(LIC.why?" "+LIC.why:"");
@@ -332,10 +384,10 @@ let lastSync=0;
 async function syncLic(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4500);
     const r=await fetch("licenses.json?t="+Date.now(),{cache:"no-store",signal:c.signal});
     clearTimeout(t);if(!r.ok)return false;const j=await r.json();
-    localStorage.setItem("gymdesk-sync",JSON.stringify({at:Date.now(),keys:j.keys||{}}));return true}catch(e){return false}}
-async function relic(force){if(!force&&Date.now()-lastSync<20000)return;lastSync=Date.now();if(!(await syncLic()))return;const n=await checkLic();if(n.ok!==LIC.ok||n.exp!==LIC.exp){LIC=n;load();fillSettings();licUI();abUI();render()}}
+    localStorage.setItem("gymdesk-sync",JSON.stringify({at:Date.now(),keys:j.keys||{},plans:Array.isArray(j.plans)?j.plans:null,seller:String(j.seller||""),sb:(j.sb&&j.sb.url&&j.sb.key)?{url:String(j.sb.url),key:String(j.sb.key)}:null}));return true}catch(e){return false}}
+async function relic(force){if(!force&&Date.now()-lastSync<20000)return;lastSync=Date.now();if(!(await syncLic()))return;lpUI();const n=await checkLic();if(n.ok!==LIC.ok||n.exp!==LIC.exp){LIC=n;load();fillSettings();licUI();abUI();render()}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)relic(false)});
-async function init(){LIC=await checkLic();load();fillSettings();licUI();render();abInit();startRefresh();relic(true);
+async function init(){LIC=await checkLic();load();fillSettings();licUI();lpUI();render();abInit();startRefresh();relic(true);
   if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(()=>{})}
 function load(){if(!LIC.ok){members=seed();return}try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&r.members){members=r.members;removed=Array.isArray(r.removed)?r.removed:[];cfg=mergeCfg(r.cfg);return}}catch(e){}members=seed()}
 function save(){if(!LIC.ok)return;try{localStorage.setItem(KEY,JSON.stringify({members,cfg,removed}))}catch(e){}queueAB()}
@@ -371,9 +423,9 @@ function render(){
   $("today").textContent=parse(t).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · Updated "+hm();
   $("brief").textContent=pend.length?`${pend.length} member${pend.length>1?"s":""} have ${rs(due)} due. ${soonL.length} more expire within 7 days.`:`No pending fees today. ${soonL.length} expire within 7 days.`;
   $("tiles").innerHTML=[["Total members",members.length,"good"],["Active",members.length-pend.length,"good"],["Pending fees",pend.length,"bad"],["Amount due",rs(due),"bad"]].map((x,i)=>`<div class="tile ${x[2]}"><div class="ic">${["👥","✅","⏳","💰"][i]}</div><div class="n">${x[1]}</div><div class="l">${x[0]}</div></div>`).join("");
-  const mrr=members.reduce((a,m)=>a+cfg.fees[m.plan]/PM[m.plan],0);
+  const mrr=members.reduce((a,m)=>a+cfg.fees[m.plan]/pmo(m.plan),0);
   let rows="<tr><th>Plan</th><th>Fee</th><th>Members</th><th>Per cycle</th></tr>";
-  for(const p in PM){const c=members.filter(m=>m.plan===p).length;rows+=`<tr><td>${PN[p]}</td><td>${rs(cfg.fees[p])}</td><td>${c}</td><td>${rs(c*cfg.fees[p])}</td></tr>`}
+  for(const p in PM){const c=members.filter(m=>m.plan===p).length;rows+=`<tr><td>${PN[p]}<br><span class="note">${dur(p)}</span></td><td>${rs(cfg.fees[p])}</td><td>${c}</td><td>${rs(c*cfg.fees[p])}</td></tr>`}
   rows+=`<tr><td colspan="3"><b>Average monthly income</b></td><td><b>${rs(Math.round(mrr))}</b></td></tr>`;
   $("plans").innerHTML=rows;
   $("sgrid").innerHTML=[...SKs(),"none"].map(k=>{const L=members.filter(m=>(m.session||"none")===k);if(k==="none"&&!L.length)return"";
@@ -408,7 +460,7 @@ let rsArm=null,rsT;
 function sessList(){const ks=SKs(),dz=locked?" disabled":"";$("sessList").innerHTML=ks.map(k=>`<div class="srow"><input id="sn-${k}" maxlength="30" value="${esc(cfg.sess[k]||"")}" aria-label="Session name"${dz}><button class="btn sm danger${rsArm===k?" arm":""}" data-rs="${k}" type="button"${(ks.length<2||locked)?" disabled":""}>${rsArm===k?"Tap again to remove":"Remove"}</button></div>`).join("")}
 $("addPlan").onclick=()=>{if(cfg.plans.length>=12){toast("You can have up to 12 plans.");return}
   const n=Math.max(0,...cfg.plans.map(p=>parseInt(String(p.id).replace(/\D/g,""))||0))+1;
-  cfg.plans=[...cfg.plans,{id:"p"+n,name:"New plan",months:1,fee:0}];save();syncPlans();planList();render();const el=$("pn-p"+n);if(el){el.focus();el.select()}};
+  cfg.plans=[...cfg.plans,{id:"p"+n,name:"New plan",months:1,unit:"m",fee:0}];save();syncPlans();planList();render();const el=$("pn-p"+n);if(el){el.focus();el.select()}};
 $("addSess").onclick=()=>{const ks=SKs();if(ks.length>=12){toast("You can have up to 12 sessions.");return}
   const n=Math.max(0,...ks.map(k=>parseInt(k.slice(1))||0))+1;cfg.sess=Object.assign({},cfg.sess);cfg.sess["s"+n]="New session";save();sessList();render();
   const el=$("sn-s"+n);if(el){el.focus();el.select()}};
@@ -423,7 +475,7 @@ function drawSw(){const dz=locked?" disabled":"";$("sw").innerHTML=COLORS.map(c=
 document.addEventListener("click",e=>{
   const tb=e.target.closest("#tabs button");if(tb)showTab(tb.dataset.t);
   const p=e.target.closest("[data-pay]");
-  if(p){const m=members.find(x=>x.id==p.dataset.pay),t=T();m.paidUntil=addM(m.paidUntil>=t?m.paidUntil:t,PM[m.plan]);save();render();toast(m.name+" paid "+rs(cfg.fees[m.plan])+". Active until "+fd(m.paidUntil)+".")}
+  if(p){const m=members.find(x=>x.id==p.dataset.pay),t=T();m.paidUntil=addP(m.paidUntil>=t?m.paidUntil:t,m.plan);save();render();toast(m.name+" paid "+rs(cfg.fees[m.plan])+". Active until "+fd(m.paidUntil)+".")}
   const r=e.target.closest("[data-rem]");
   if(r){const m=members.find(x=>x.id==r.dataset.rem);m.last=T();save();setTimeout(render,300);toast("Reminder opened for "+m.name+".")}
   const f=e.target.closest("#flt button");
@@ -461,15 +513,15 @@ document.addEventListener("input",e=>{
   if(id==="cc"){cfg.color=e.target.value;save();applyTheme();return}
   const map={sName:"gym",sTag:"tag",sLogo:"logo",sUpi:"upi",tpl:"tpl"};
   if(map[id]){cfg[map[id]]=e.target.value;save();if(id==="tpl"||id==="sUpi"||id==="sName")render();else applyTheme()}
-  const pmx=id.match(/^(pn|pm|pf)-(.+)$/);
-  if(pmx){const pl=cfg.plans.find(x=>x.id===pmx[2]);if(pl){const v=e.target.value;if(pmx[1]==="pn")pl.name=v;else if(pmx[1]==="pm")pl.months=Math.max(1,Math.min(60,parseInt(v)||1));else pl.fee=Math.max(0,parseFloat(v)||0);save();render()}return}
+  const pmx=id.match(/^(pn|pm|pf|pu)-(.+)$/);
+  if(pmx){const pl=cfg.plans.find(x=>x.id===pmx[2]);if(pl){const v=e.target.value;if(pmx[1]==="pn")pl.name=v;else if(pmx[1]==="pu"){pl.unit=v==="d"?"d":"m";pl.months=Math.max(1,Math.min(pl.unit==="d"?365:60,parseInt(pl.months)||1))}else if(pmx[1]==="pm")pl.months=Math.max(1,Math.min(pl.unit==="d"?365:60,parseInt(v)||1));else pl.fee=Math.max(0,parseFloat(v)||0);save();render()}return}
 });
 $("add").onclick=()=>{
   const name=$("fn").value.trim(),ph=$("fp").value.replace(/\D/g,""),plan=$("fl").value,start=$("fs").value||T();
   if(!name){$("err").textContent="Enter the member’s name.";return}
   if(ph.length!==10){$("err").textContent="Enter a 10-digit phone number.";return}
   $("err").textContent="";
-  members.push({id:Date.now(),name,phone:ph,plan,start,paidUntil:$("fd").value==="paid"?addM(start,PM[plan]):addD(start,-1),last:"",session:$("fsn").value,note:$("fnote").value.trim()});
+  members.push({id:Date.now(),name,phone:ph,plan,start,paidUntil:$("fd").value==="paid"?addP(start,plan):addD(start,-1),last:"",session:$("fsn").value,note:$("fnote").value.trim()});
   save();$("fn").value="";$("fp").value="";$("fnote").value="";render();toast(name+" added.")
 };
 $("reset").onclick=()=>{members=seed();removed=[];cfg=defCfg();save();fillSettings();render();toast("Demo data restored.")};
